@@ -1,0 +1,17 @@
+{
+  "intersection_id": "int01",
+  "light": {
+    "mode": "schedule",
+    "roi": null,
+    "schedule": {"green": 12, "yellow": 2, "red": 10, "offset": 0}
+  },
+  "stop_lines": [
+    {"name": "Línea de detención (virtual, demo)", "p1": [0.55, 0.52], "p2": [0.55, 0.80], "dir": [1, 0]}
+  ],
+  "crosswalks": [],
+  "sidewalks": [
+    {"name": "Acera sur", "poly": [[0.38, 1.0], [0.70, 0.86], [1.0, 0.76], [1.0, 1.0]]}
+  ],
+  "prohibited_movements": [],
+  "uturn_prohibited": true
+}

@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+models/*.pt
+yolo11*.pt
+.env
+
+# secretos y datos locales (nunca al repo)
+.motoguard_secret
+*.db
+*.bak
+
+# temporales de Office
+~$*
+
+# material de referencia ajeno al proyecto
+docs/EnfoqueScrumV3.pdf
+# credenciales con datos personales del equipo (repo público)
+docs/Proy-47-Credencial.pdf

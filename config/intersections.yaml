@@ -1,0 +1,19 @@
+# Intersecciones (cámaras) que aparecen en el mapa.
+# Las coordenadas son aproximadas: ajustarlas a las intersecciones reales
+# donde se graben los videos del proyecto.
+intersections:
+  - id: int01
+    name: "Cámara 1 - Junín y 21 de Mayo"
+    lat: -17.78305
+    lon: -63.18325
+    description: "Centro, primer anillo (coordenadas aproximadas)"
+  - id: int02
+    name: "Cámara 2 - Ayacucho y René Moreno"
+    lat: -17.78452
+    lon: -63.18087
+    description: "Centro, primer anillo (coordenadas aproximadas)"
+  - id: int03
+    name: "Cámara 3 - Cañoto y Florida"
+    lat: -17.78618
+    lon: -63.18571
+    description: "Centro, primer anillo (coordenadas aproximadas)"

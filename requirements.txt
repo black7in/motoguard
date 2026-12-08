@@ -1,0 +1,10 @@
+ultralytics>=8.3
+lap
+fastapi
+uvicorn[standard]
+python-multipart
+pyyaml
+scikit-learn
+easyocr
+# opcional: IA en la nube (verificación y reglas en lenguaje natural)
+anthropic

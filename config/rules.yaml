@@ -1,0 +1,102 @@
+# Reglas de MotoGuard AI
+# ---------------------------------------------------------------------------
+# Cada regla combina un EVENTO que el sistema extrae de la trayectoria de una
+# motocicleta con CONDICIONES sobre los datos de ese evento.
+#   clave: valor       -> el dato debe ser igual al valor
+#   min_<dato>: valor  -> el dato debe ser >= valor
+#   max_<dato>: valor  -> el dato debe ser <= valor
+#   clave: [a, b]      -> el dato debe ser uno de la lista
+# Agregar una infracción = agregar una regla aquí (sin reentrenar modelos).
+#
+# IMPORTANTE: los artículos son referencias a precisar con la Unidad
+# Operativa de Tránsito (Código Nacional de Tránsito D.L. 10135 y su
+# Reglamento R.S. 187444). Ver recomendaciones del documento.
+# ---------------------------------------------------------------------------
+rules:
+  - id: R01
+    name: Cruce de semáforo en rojo
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (semáforo en rojo)"
+    event: cross_stop_line
+    conditions: {light: red, min_red_elapsed: 0.5}
+    enabled: true
+
+  - id: R02
+    name: Giro prohibido
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (giros)"
+    event: movement
+    conditions: {prohibited: true, uturn: false}
+    enabled: true
+
+  - id: R03
+    name: Vuelta en U prohibida
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (vuelta en U)"
+    event: movement
+    conditions: {uturn: true}
+    enabled: true
+
+  - id: R04
+    name: Circulación en contramano
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (sentido de circulación)"
+    event: wrong_way
+    conditions: {min_duration: 1.0}
+    enabled: true
+
+  - id: R05
+    name: Detención sobre el paso peatonal
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (paso peatonal)"
+    event: zone_dwell
+    conditions: {zone_type: crosswalk, min_stopped: 1.0}
+    enabled: true
+
+  - id: R06
+    name: Circulación por la acera
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (aceras)"
+    event: zone_dwell
+    conditions: {zone_type: sidewalk, min_duration: 0.6}
+    enabled: true
+
+  - id: R07
+    name: Exceso de ocupantes
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (ocupantes de motocicleta)"
+    event: occupants
+    conditions: {min_count: 3}
+    enabled: true
+
+  - id: R08
+    name: Ocupante sin casco
+    kind: infraccion
+    article: "CNT / Reglamento - art. por precisar (casco)"
+    event: helmet
+    conditions: {min_without: 1}
+    enabled: true
+
+  - id: C01
+    name: Conflicto de tránsito (casi-accidente)
+    kind: conducta
+    article: "Indicador sustituto de seguridad: PET (Gettman y Head, 2003)"
+    event: conflict
+    conditions: {max_pet: 0.3}
+    enabled: true
+
+  - id: C02
+    name: Conducción en zigzag
+    kind: conducta
+    article: "Trayectoria anómala (Chandola et al., 2009)"
+    event: zigzag
+    conditions: {min_changes: 3}
+    enabled: true
+
+  - id: C03
+    name: Maniobra atípica
+    kind: conducta
+    article: "Movimiento poco frecuente en la intersección (Morris y Trivedi, 2008)"
+    event: movement
+    conditions: {rare: true, prohibited: false, uturn: false}
+    enabled: true

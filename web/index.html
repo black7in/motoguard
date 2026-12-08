@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoGuard AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◆</span> MotoGuard <b>AI</b><small>Detección de infractores en motocicletas · Santa Cruz de la Sierra</small></div>
+  <nav id="tabs">
+    <button data-tab="mapa" class="on">Mapa</button>
+    <button data-tab="video">Análisis de video</button>
+    <button data-tab="casos">Validación <span id="pendBadge" class="badge"></span></button>
+    <button data-tab="escena">Escena</button>
+    <button data-tab="reglas">Reglas</button>
+    <button data-tab="informe">Informe</button>
+  </nav>
+  <div class="session" id="session"></div>
+</header>
+
+<main>
+<!-- ============================== MAPA -->
+<section id="tab-mapa" class="tab on">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><div id="map"></div></div>
+    <div class="card">
+      <h3>Hallazgos por tipo</h3>
+      <div id="byRule"></div>
+      <h3 style="margin-top:18px">Intersecciones</h3>
+      <div id="intList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== VIDEO -->
+<section id="tab-video" class="tab">
+  <div class="toolbar">
+    <label>Video <select id="videoSel"></select></label>
+    <label class="chk"><input type="checkbox" id="showAll" checked> otros usuarios</label>
+    <label class="chk"><input type="checkbox" id="showTrails" checked> trayectorias</label>
+    <label class="chk"><input type="checkbox" id="showScene" checked> escena</label>
+    <button id="btnReanalyze" class="ghost admin-only">Reanalizar</button>
+    <button id="btnUpload" class="ghost admin-only">Subir video…</button>
+    <span id="jobInfo" class="muted"></span>
+  </div>
+  <div class="grid-video">
+    <div class="card player">
+      <div class="stage" id="stage">
+        <video id="vid" controls muted playsinline></video>
+        <canvas id="ov"></canvas>
+        <div id="lightBadge" class="light"></div>
+      </div>
+      <div class="legend"><span class="sw g"></span>En regla <span class="sw r"></span>Infracción <span class="sw o"></span>Conducta peligrosa <span class="sw x"></span>Otros usuarios</div>
+    </div>
+    <div class="card side">
+      <h3>Hallazgos del video</h3>
+      <div id="vidStats" class="muted"></div>
+      <div id="vidFindings" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CASOS -->
+<section id="tab-casos" class="tab">
+  <div class="toolbar">
+    <label>Estado <select id="caseStatus">
+      <option value="pendiente">Pendientes</option><option value="confirmado">Confirmados</option>
+      <option value="descartado">Descartados</option><option value="">Todos</option></select></label>
+    <label>Tipo <select id="caseKind"><option value="">Todos</option><option value="infraccion">Infracciones</option><option value="conducta">Conductas peligrosas</option></select></label>
+  </div>
+  <div class="grid-cases">
+    <div class="card list" id="caseList"></div>
+    <div class="card" id="caseDetail"><p class="muted">Seleccione un expediente.</p></div>
+  </div>
+</section>
+
+<!-- ============================== ESCENA -->
+<section id="tab-escena" class="tab">
+  <div class="toolbar">
+    <label>Video <select id="sceneVideo"></select></label>
+    <span class="visitor-only visitor-note">Vista de consulta. Inicie sesión como operador para editar la escena.</span>
+    <span class="tools admin-only" id="sceneTools">
+      <button data-tool="stop">Línea de detención</button>
+      <button data-tool="crosswalk">Paso peatonal</button>
+      <button data-tool="sidewalk">Acera</button>
+      <button data-tool="light">Zona del semáforo</button>
+      <button data-tool="erase" class="ghost">Borrar elemento</button>
+    </span>
+    <button id="sceneSave" class="primary admin-only">Guardar y reanalizar</button>
+  </div>
+  <div class="grid-video">
+    <div class="card player">
+      <div class="stage" id="sceneStage"><img id="sceneImg" alt=""><canvas id="sceneCv"></canvas></div>
+      <p class="muted" id="sceneHelp">Elija una herramienta. Línea: 2 clics (luego «invertir sentido»). Zonas: clics para los vértices, doble clic para cerrar. Semáforo: arrastre un rectángulo.</p>
+    </div>
+    <div class="card side">
+      <h3>Semáforo</h3>
+      <div class="form">
+        <label>Fuente <select id="lightMode">
+          <option value="none">Sin semáforo</option>
+          <option value="roi">Detectar color en la zona marcada</option>
+          <option value="schedule">Ciclo semafórico configurado</option></select></label>
+        <div id="schedBox" class="row4">
+          <label>Verde s<input type="number" id="sG" min="1"></label>
+          <label>Amarillo s<input type="number" id="sY" min="0"></label>
+          <label>Rojo s<input type="number" id="sR" min="1"></label>
+          <label>Desfase s<input type="number" id="sO" step="0.1"></label>
+        </div>
+        <div id="lightSuggest" class="muted"></div>
+      </div>
+      <h3>Movimientos aprendidos de las trayectorias</h3>
+      <p class="muted">El sistema agrupa los recorridos observados (entrada → salida). Marque los prohibidos.</p>
+      <div id="movList" class="list"></div>
+      <label class="chk"><input type="checkbox" id="uturn"> Vuelta en U prohibida</label>
+      <h3>Elementos</h3>
+      <div id="sceneItems" class="list small"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== REGLAS -->
+<section id="tab-reglas" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h3>Motor de reglas (Código Nacional de Tránsito)</h3>
+      <p class="muted">Cada regla combina un evento de la trayectoria con condiciones. Agregar una infracción = agregar una regla, sin reentrenar modelos.</p>
+      <div id="rulesTable"></div>
+      <button id="rulesSave" class="primary admin-only">Guardar reglas</button>
+      <p class="visitor-only visitor-note">Vista de consulta. Inicie sesión como operador para activar o modificar reglas.</p>
+    </div>
+    <div class="card admin-only">
+      <h3>Crear regla en lenguaje natural</h3>
+      <p class="muted" id="nlStatus"></p>
+      <textarea id="nlText" rows="3" placeholder="Ej.: motos que se quedan detenidas más de 2 segundos sobre el paso peatonal con el semáforo en rojo"></textarea>
+      <button id="nlBtn">Proponer regla</button>
+      <pre id="nlOut" class="code"></pre>
+      <button id="nlAdd" class="ghost" hidden>Agregar (desactivada) a la tabla</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== INFORME -->
+<section id="tab-informe" class="tab">
+  <div class="toolbar"><button id="printBtn" class="primary">Imprimir / guardar PDF</button>
+    <label class="chk"><input type="checkbox" id="repAll"> incluir pendientes</label></div>
+  <div class="card report" id="report"></div>
+</section>
+</main>
+
+<dialog id="upDlg">
+  <form id="upForm" method="dialog">
+    <h3>Subir video</h3>
+    <label>Archivo <input type="file" name="file" accept="video/*" required></label>
+    <label>Intersección <select name="intersection_id" id="upInt"></select></label>
+    <label>Nombre <input name="name" placeholder="Ej.: Junín mediodía"></label>
+    <label>Fecha y hora de grabación <input type="datetime-local" name="recorded_at"></label>
+    <menu><button value="cancel" class="ghost">Cancelar</button><button id="upGo" value="ok" class="primary">Procesar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="loginDlg">
+  <form id="loginForm" method="dialog">
+    <h3>Iniciar sesión como operador</h3>
+    <p class="muted small">El operador valida casos, sube videos y edita la escena y las reglas. Sin sesión, el panel es de solo consulta.</p>
+    <label>Usuario <input name="username" autocomplete="username" required></label>
+    <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginErr"></div>
+    <menu><button value="cancel" class="ghost" formnovalidate>Cancelar</button><button id="loginGo" value="ok" class="primary">Ingresar</button></menu>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
