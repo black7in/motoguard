@@ -31,7 +31,7 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 ## Despliegue (VPS `ssh MiWow`, Debian 12, compartido con un servidor de juego)
 - `https://motoguard.miwow.duckdns.org` → Apache (`/etc/apache2/sites-available/motoguard*.conf`, certbot) → `127.0.0.1:8100`.
 - Código en `/home/miwow/motoguard` con su propio `.venv` (torch CPU). Servicio systemd `motoguard` (CPUQuota 400 %, MemoryMax 6G, Nice 10).
-- Actualizar: subir los archivos cambiados (tar por ssh, sin `.venv`, `data/videos/raw` ni `.motoguard_secret`) y `sudo systemctl restart motoguard`. La BD del VPS es independiente de la local: no sobrescribirla sin preguntar (tiene la contraseña real de admin y las validaciones).
+- Desplegar: `git push` en local y luego `ssh MiWow 'cd ~/motoguard && git pull --ff-only && sudo systemctl restart motoguard'` (si cambia `requirements.txt`, antes `.venv/bin/pip install -r requirements.txt`). `data/`, `.venv` y `.motoguard_secret` del VPS no están en git. La BD del VPS es independiente de la local: no sobrescribirla sin preguntar (tiene la contraseña real de admin y las validaciones).
 
 ## Estructura
 - `motoguard/perception.py` — transcodifica a H.264 web (`data/videos/web/`) y corre YOLO11s+ByteTrack a ~15 fps → `data/tracks/<id>.json`.
@@ -47,7 +47,7 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 - Coordenadas de geometría normalizadas 0..1; punto de suelo = centro inferior de la caja.
 - `reanalyze` borra casos **pendientes** y su evidencia, conserva los revisados (confirmado/descartado).
 - Tras tocar umbrales en `analysis.py`, hacer un dry-run con `analysis.analyze(id, perception.load(id))` antes de reanalizar.
-- `data/`, `*.pt`, `.venv`, `.env` están en `.gitignore`. El proyecto no es repo git.
+- Repo: https://github.com/black7in/motoguard (público, rama `main`). `data/`, `*.pt`, `.venv`, `.env`, `*.db`, `.motoguard_secret` y `docs/Proy-47-Credencial.pdf` están en `.gitignore`: no subir secretos, contraseñas ni datos personales.
 - Tras editar `web/app.js`: `node --check web/app.js`. leaflet.heat tiene un parche que evita redibujar con el mapa oculto.
 
 ## Limitaciones conocidas (ser honesto en la demo)
