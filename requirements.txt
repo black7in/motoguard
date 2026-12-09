@@ -6,5 +6,6 @@ python-multipart
 pyyaml
 scikit-learn
 easyocr
+onnxruntime
 # opcional: IA en la nube (verificación y reglas en lenguaje natural)
 anthropic

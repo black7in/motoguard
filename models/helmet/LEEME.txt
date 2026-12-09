@@ -1,0 +1,4 @@
+Modelo de casco (no versionado por su tamaño, ~110 MB):
+  curl -L -o models/helmet/classifier.onnx https://huggingface.co/yomaestro/motorcycle-helmet-classifier/resolve/main/helmet_classifier.onnx
+Licencia CC BY 4.0. Entrenado con el conjunto HELMET (Lin, Deng, Albers y Siebert, 2020, IEEE Access 8, 162073-162084).
+Requiere onnxruntime en el .venv. Si el archivo no está, el sistema funciona igual sin la regla de casco.

@@ -18,3 +18,4 @@ yolo11*.pt
 docs/EnfoqueScrumV3.pdf
 # credenciales con datos personales del equipo (repo público)
 docs/Proy-47-Credencial.pdf
+models/helmet/*.onnx

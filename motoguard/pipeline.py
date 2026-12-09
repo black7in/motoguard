@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analysis, config, db, evidence, perception, plates, vlm
+from . import analysis, config, db, evidence, helmet, perception, plates, vlm
 
 
 def load_intersections() -> list[dict]:
@@ -45,7 +45,7 @@ def process(src: Path, video_id: str, intersection_id: str, name: str = "",
 def reanalyze(video_id: str, progress=print, with_plates=True) -> dict:
     tr = perception.load(video_id)
     progress(f"[{video_id}] Análisis de escena y reglas...")
-    res = analysis.analyze(video_id, tr)
+    res = analysis.analyze(video_id, tr, helmet_fn=helmet.apply(video_id, progress) if helmet.available() else None)
     fps = tr["fps"]
 
     with db.conn() as c:

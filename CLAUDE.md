@@ -38,7 +38,7 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 - `motoguard/scene.py` — escena por video (`config/scenes/<id>.json`: línea de detención, pasos peatonales, aceras, semáforo roi|schedule, movimientos prohibidos), aprendizaje de movimientos y campo de flujo.
 - `motoguard/analysis.py` — tracks, eventos por moto (cross_stop_line, zone_dwell, movement, wrong_way, occupants, helmet, zigzag, conflict/PET), motor de reglas y explicaciones.
 - `motoguard/evidence.py` — expediente por caso en `data/evidence/caso_XXXXX/` (antes/durante/después, anonimizadas, recorte, clip) con SHA-256.
-- `motoguard/plates.py` (EasyOCR, formato boliviano), `motoguard/vlm.py` (Claude API opcional, requiere `ANTHROPIC_API_KEY`).
+- `motoguard/helmet.py` (casco, onnxruntime), `motoguard/plates.py` (EasyOCR, formato boliviano), `motoguard/vlm.py` (Claude API opcional, requiere `ANTHROPIC_API_KEY`).
 - `motoguard/pipeline.py` (orquestación), `motoguard/db.py` (SQLite `data/motoguard.db`), `motoguard/api.py` (FastAPI), `motoguard/cli.py`.
 - `web/` — SPA vanilla JS + Leaflet (Mapa, Análisis de video, Validación, Escena, Reglas, Informe).
 - `config/intersections.yaml` — cámaras con coordenadas aproximadas.
@@ -52,5 +52,5 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 
 ## Limitaciones conocidas (ser honesto en la demo)
 - El semáforo de `saigon_centro` es un ciclo simulado y la línea de detención es virtual.
-- Casco (R08) sin modelo → no dispara. Placas: implementado pero videos procesados con `--no-plates`.
+- Casco (R08): clasificador ONNX preentrenado (`motoguard/helmet.py`, modelo en `models/helmet/classifier.onnx`, no versionado: ver `models/helmet/LEEME.txt`; resultado cacheado en `data/tracks/<id>.helmet.json`, borrarlo para recalcular). Entrenado en Myanmar: confunde cascos oscuros, por eso vota en varios fotogramas y todo caso pasa por validación. Placas: implementado pero videos procesados con `--no-plates`.
 - Artículos del Código Nacional de Tránsito figuran "por precisar".
