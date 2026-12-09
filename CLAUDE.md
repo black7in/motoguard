@@ -29,7 +29,7 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 - En el frontend: clases `admin-only` / `visitor-only` en `body.admin`.
 
 ## Despliegue (VPS `ssh MiWow`, Debian 12, compartido con un servidor de juego)
-- `https://motoguard.miwow.duckdns.org` → Apache (`/etc/apache2/sites-available/motoguard*.conf`, certbot) → `127.0.0.1:8100`.
+- `https://motoguardai.duckdns.org` (dominio principal; `motoguard.miwow.duckdns.org` es alias, mismo certificado) → Apache (`/etc/apache2/sites-available/motoguard*.conf`, certbot) → `127.0.0.1:8100`.
 - Código en `/home/miwow/motoguard` con su propio `.venv` (torch CPU). Servicio systemd `motoguard` (CPUQuota 400 %, MemoryMax 6G, Nice 10).
 - Desplegar: `git push` en local y luego `ssh MiWow 'cd ~/motoguard && git pull --ff-only && sudo systemctl restart motoguard'` (si cambia `requirements.txt`, antes `.venv/bin/pip install -r requirements.txt`). `data/`, `.venv` y `.motoguard_secret` del VPS no están en git. La BD del VPS es independiente de la local: no sobrescribirla sin preguntar (tiene la contraseña real de admin y las validaciones).
 
@@ -52,5 +52,5 @@ MVP para feria (UAGRM): detección de infracciones de motocicletas en video de c
 
 ## Limitaciones conocidas (ser honesto en la demo)
 - El semáforo de `saigon_centro` es un ciclo simulado y la línea de detención es virtual.
-- Casco (R08): clasificador ONNX preentrenado (`motoguard/helmet.py`, modelo en `models/helmet/classifier.onnx`, no versionado: ver `models/helmet/LEEME.txt`; resultado cacheado en `data/tracks/<id>.helmet.json`, borrarlo para recalcular). Entrenado en Myanmar: confunde cascos oscuros, por eso vota en varios fotogramas y todo caso pasa por validación. Placas: implementado pero videos procesados con `--no-plates`.
+- Casco (R08): clasificador ONNX preentrenado (`motoguard/helmet.py`, modelo en `models/helmet/classifier.onnx`, no versionado: ver `models/helmet/LEEME.txt`; resultado cacheado en `data/tracks/<id>.helmet.json`, borrarlo para recalcular). Entrenado en Myanmar: confunde cascos oscuros, por eso vota en varios fotogramas y todo caso pasa por validación. Placas: activas por defecto (formato boliviano); con los videos de prueba (Vietnam) siempre dan "no legible".
 - Artículos del Código Nacional de Tránsito figuran "por precisar".
